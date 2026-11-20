@@ -61,8 +61,8 @@ tests =
                 Stream.interject (pure 0) 0.01 (Stream.repeatM (liftIO (threadDelay 1_000_000) >> pure 1))
               values @?= [0, 0, 0 :: Int]
           , testCase "takeInterval yields nothing (streamly 0.11.1 defect)" $ do
-              -- When this fails, streamly has fixed takeInterval: update the
-              -- documentation of the wrapper.
+              -- composewell/streamly#3271. When this fails, streamly has fixed
+              -- takeInterval: update the documentation of the wrapper.
               values <- runEff $ Stream.toList (Stream.takeInterval 1 (Stream.fromList [1 .. 10 :: Int]))
               values @?= []
           , testCase "sampleIntervalEnd" $ do

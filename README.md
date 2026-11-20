@@ -39,8 +39,9 @@ Effectful forks:
 ## Known defects of streamly 0.11.1
 
 `takeInterval` always yields an empty stream, and `dropInterval` drops
-nothing when the stream yields at once. The wrappers keep that behaviour; a
-test records it.
+nothing when the stream yields at once
+([streamly#3271](https://github.com/composewell/streamly/issues/3271)). The
+wrappers keep that behaviour; a test records it.
 
 Tested with GHC 9.12.4, effectful 2.7.1, streamly 0.11.1.
 

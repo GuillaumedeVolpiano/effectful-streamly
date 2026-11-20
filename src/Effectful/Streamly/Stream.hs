@@ -214,7 +214,9 @@ interject action seconds = concurrently . Prelude.interject action seconds
 
 -- | /Broken in streamly 0.11.1/: the stream ends at its first element, so
 -- the result is always empty. Its definition keeps the elements while they
--- are @Nothing@ instead of while they are @Just@. Kept for compatibility.
+-- are @Nothing@ instead of while they are @Just@
+-- (<https://github.com/composewell/streamly/issues/3271>). Kept for
+-- compatibility.
 takeInterval :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
 takeInterval seconds = concurrently . Prelude.takeInterval seconds
 
