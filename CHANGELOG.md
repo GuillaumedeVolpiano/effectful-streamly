@@ -1,6 +1,6 @@
 # Revision history for effectful-streamly
 
-## 0.1.0.0 -- unreleased
+## 0.1.0.0 -- 2026-11-21
 
 * `Effectful.Streamly`: `concurrently` and `concurrentlyWith`, which make a
   concurrent stream work in `Eff` whatever the unlifting strategy of its
