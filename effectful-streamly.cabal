@@ -59,10 +59,10 @@ test-suite effectful-streamly-test
   main-is:        Main.hs
   ghc-options:    -threaded
   build-depends:
-    , base               >=4.19 && <4.22
-    , effectful-core     ^>=2.7.1
+    , base
+    , effectful-core
     , effectful-streamly
-    , streamly           ^>=0.11.1
-    , streamly-core      ^>=0.3.3
+    , streamly
+    , streamly-core
     , tasty              ^>=1.5
     , tasty-hunit        ^>=0.10
