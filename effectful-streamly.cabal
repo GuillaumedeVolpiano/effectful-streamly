@@ -1,6 +1,6 @@
 cabal-version:   3.12
 name:            effectful-streamly
-version:         0.1.0.1
+version:         0.1.0.2
 synopsis:        Concurrent Streamly streams in Effectful
 description:
   Streamly runs concurrent streams in worker threads, which the default

@@ -103,39 +103,41 @@ import Streamly.Data.Stream.Prelude
   , stopWhen
   , useAcquire
   )
-import Streamly.Data.Stream.Prelude qualified as Prelude
+import Streamly.Data.Stream.Prelude qualified as S
 
 -- Evaluation
 
--- | Evaluate the stream in threads of its own, ahead of its consumer,
--- keeping the results in a buffer.
+-- | Evaluate the stream in a thread of its own, ahead of its consumer,
+-- keeping the results in a buffer. The stream itself stays serial: its
+-- actions do not run concurrently with each other.
 parBuffered :: IOE :> es => (Config -> Config) -> Stream (Eff es) a -> Stream (Eff es) a
-parBuffered cfg = concurrently . Prelude.parBuffered cfg
+parBuffered cfg = concurrently . S.parBuffered cfg
 
 -- | Run an action again and again, concurrently, as a stream of its
 -- results.
 parRepeatM :: IOE :> es => (Config -> Config) -> Eff es a -> Stream (Eff es) a
-parRepeatM cfg = concurrently . Prelude.parRepeatM cfg
+parRepeatM cfg = concurrently . S.parRepeatM cfg
 
 -- | Run an action a number of times, concurrently, as a stream of its
 -- results.
 parReplicateM :: IOE :> es => (Config -> Config) -> Int -> Eff es a -> Stream (Eff es) a
-parReplicateM cfg n = concurrently . Prelude.parReplicateM cfg n
+parReplicateM cfg n = concurrently . S.parReplicateM cfg n
 
 -- | The stream of the values given to a callback. The function receives
--- the callback and runs in a thread of its own.
+-- the callback and must hand it to a thread other than the one that
+-- evaluates the stream, which calls it for as long as it runs.
 fromCallback :: IOE :> es => ((a -> Eff es ()) -> Eff es ()) -> Stream (Eff es) a
-fromCallback = concurrently . Prelude.fromCallback
+fromCallback = concurrently . S.fromCallback
 
 -- Mapping
 
 -- | Map an action over the stream, several elements at a time.
 parMapM :: IOE :> es => (Config -> Config) -> (a -> Eff es b) -> Stream (Eff es) a -> Stream (Eff es) b
-parMapM cfg f = concurrently . Prelude.parMapM cfg f
+parMapM cfg f = concurrently . S.parMapM cfg f
 
 -- | Run the actions of a stream, several at a time.
 parSequence :: IOE :> es => (Config -> Config) -> Stream (Eff es) (Eff es a) -> Stream (Eff es) a
-parSequence cfg = concurrently . Prelude.parSequence cfg
+parSequence cfg = concurrently . S.parSequence cfg
 
 -- Combining two streams
 
@@ -148,7 +150,7 @@ parZipWithM
   -> Stream (Eff es) a
   -> Stream (Eff es) b
   -> Stream (Eff es) c
-parZipWithM cfg f xs = concurrently . Prelude.parZipWithM cfg f xs
+parZipWithM cfg f xs = concurrently . S.parZipWithM cfg f xs
 
 -- | Evaluate two streams concurrently and combine their elements, pair
 -- by pair.
@@ -159,7 +161,7 @@ parZipWith
   -> Stream (Eff es) a
   -> Stream (Eff es) b
   -> Stream (Eff es) c
-parZipWith cfg f xs = concurrently . Prelude.parZipWith cfg f xs
+parZipWith cfg f xs = concurrently . S.parZipWith cfg f xs
 
 -- | Evaluate two streams concurrently and merge them, taking each time
 -- the element the comparing action puts first.
@@ -170,7 +172,7 @@ parMergeByM
   -> Stream (Eff es) a
   -> Stream (Eff es) a
   -> Stream (Eff es) a
-parMergeByM cfg f xs = concurrently . Prelude.parMergeByM cfg f xs
+parMergeByM cfg f xs = concurrently . S.parMergeByM cfg f xs
 
 -- | Evaluate two streams concurrently and merge them, taking each time
 -- the element the comparison puts first.
@@ -181,14 +183,14 @@ parMergeBy
   -> Stream (Eff es) a
   -> Stream (Eff es) a
   -> Stream (Eff es) a
-parMergeBy cfg f xs = concurrently . Prelude.parMergeBy cfg f xs
+parMergeBy cfg f xs = concurrently . S.parMergeBy cfg f xs
 
 -- Combining many streams
 
 -- | Evaluate the streams of a list concurrently, as one stream of their
 -- elements.
 parList :: IOE :> es => (Config -> Config) -> [Stream (Eff es) a] -> Stream (Eff es) a
-parList cfg = concurrently . Prelude.parList cfg
+parList cfg = concurrently . S.parList cfg
 
 -- | Apply every function of a stream to every value of another, the
 -- two evaluated concurrently.
@@ -198,12 +200,12 @@ parCrossApply
   -> Stream (Eff es) (a -> b)
   -> Stream (Eff es) a
   -> Stream (Eff es) b
-parCrossApply cfg fs = concurrently . Prelude.parCrossApply cfg fs
+parCrossApply cfg fs = concurrently . S.parCrossApply cfg fs
 
 -- | Evaluate the streams of a stream concurrently, as one stream of
 -- their elements.
 parConcat :: IOE :> es => (Config -> Config) -> Stream (Eff es) (Stream (Eff es) a) -> Stream (Eff es) a
-parConcat cfg = concurrently . Prelude.parConcat cfg
+parConcat cfg = concurrently . S.parConcat cfg
 
 -- | Map each element to a stream and evaluate these streams
 -- concurrently, as one stream of their elements.
@@ -213,17 +215,17 @@ parConcatMap
   -> (a -> Stream (Eff es) b)
   -> Stream (Eff es) a
   -> Stream (Eff es) b
-parConcatMap cfg f = concurrently . Prelude.parConcatMap cfg f
+parConcatMap cfg f = concurrently . S.parConcatMap cfg f
 
 -- | Like 'parConcatMap', applied again to the elements it produces:
--- the traversal of a tree, or of a graph without cycles.
+-- the concurrent traversal of a tree.
 parConcatIterate
   :: IOE :> es
   => (Config -> Config)
   -> (a -> Stream (Eff es) a)
   -> Stream (Eff es) a
   -> Stream (Eff es) a
-parConcatIterate cfg f = concurrently . Prelude.parConcatIterate cfg f
+parConcatIterate cfg f = concurrently . S.parConcatIterate cfg f
 
 -- Observation
 
@@ -236,14 +238,14 @@ parTapCount
   -> (Stream (Eff es) Int -> Eff es b)
   -> Stream (Eff es) a
   -> Stream (Eff es) a
-parTapCount p f = concurrently . Prelude.parTapCount p f
+parTapCount p f = concurrently . S.parTapCount p f
 
 -- Time
 
 -- | Run an action every so many seconds and insert its results in the
 -- stream.
 interject :: IOE :> es => Eff es a -> Double -> Stream (Eff es) a -> Stream (Eff es) a
-interject action seconds = concurrently . Prelude.interject action seconds
+interject action seconds = concurrently . S.interject action seconds
 
 -- | /Broken in streamly 0.11.1/: the stream ends at its first element, so
 -- the result is always empty. Its definition keeps the elements while they
@@ -251,35 +253,37 @@ interject action seconds = concurrently . Prelude.interject action seconds
 -- (<https://github.com/composewell/streamly/issues/3271>). Kept for
 -- compatibility.
 takeInterval :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-takeInterval seconds = concurrently . Prelude.takeInterval seconds
+takeInterval seconds = concurrently . S.takeInterval seconds
 
 -- | /Broken in streamly 0.11.1/, like 'takeInterval': nothing is dropped
 -- when the stream yields at once.
 dropInterval :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-dropInterval seconds = concurrently . Prelude.dropInterval seconds
+dropInterval seconds = concurrently . S.dropInterval seconds
 
 -- | Fold the elements that arrive in each window of so many seconds;
--- the stream of the results.
+-- the stream of the results. A fold that ends before its window does is
+-- started again in the same window.
 intervalsOf :: IOE :> es => Double -> Fold (Eff es) a b -> Stream (Eff es) a -> Stream (Eff es) b
-intervalsOf seconds f = concurrently . Prelude.intervalsOf seconds f
+intervalsOf seconds f = concurrently . S.intervalsOf seconds f
 
--- | The last element of each window of so many seconds.
+-- | The last element of each window of so many seconds. Known elsewhere
+-- as throttling.
 sampleIntervalEnd :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-sampleIntervalEnd seconds = concurrently . Prelude.sampleIntervalEnd seconds
+sampleIntervalEnd seconds = concurrently . S.sampleIntervalEnd seconds
 
 -- | The first element of each window of so many seconds.
 sampleIntervalStart :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-sampleIntervalStart seconds = concurrently . Prelude.sampleIntervalStart seconds
+sampleIntervalStart seconds = concurrently . S.sampleIntervalStart seconds
 
 -- | The last element of each burst: a burst ends when nothing arrives
--- for so many seconds.
+-- for so many seconds. Known elsewhere as debouncing.
 sampleBurstEnd :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-sampleBurstEnd seconds = concurrently . Prelude.sampleBurstEnd seconds
+sampleBurstEnd seconds = concurrently . S.sampleBurstEnd seconds
 
 -- | The first element of each burst: a burst ends when nothing arrives
 -- for so many seconds.
 sampleBurstStart :: IOE :> es => Double -> Stream (Eff es) a -> Stream (Eff es) a
-sampleBurstStart seconds = concurrently . Prelude.sampleBurstStart seconds
+sampleBurstStart seconds = concurrently . S.sampleBurstStart seconds
 
 -- Resources
 
@@ -287,16 +291,16 @@ sampleBurstStart seconds = concurrently . Prelude.sampleBurstStart seconds
 -- after a partial evaluation. The collection case runs the action in
 -- another thread.
 after :: IOE :> es => Eff es b -> Stream (Eff es) a -> Stream (Eff es) a
-after action = concurrently . Prelude.after action
+after action = concurrently . S.after action
 
 -- | Acquire a resource, and release it when the stream stops, fails, or is
 -- garbage collected after a partial evaluation. The collection case runs
 -- the release in another thread.
 bracket :: IOE :> es => Eff es b -> (b -> Eff es c) -> (b -> Stream (Eff es) a) -> Stream (Eff es) a
-bracket acquire release = concurrently . Prelude.bracket acquire release
+bracket acquire release = concurrently . S.bracket acquire release
 
 -- | Run an action when the stream stops, fails, or is garbage collected
 -- after a partial evaluation. The collection case runs the action in
 -- another thread.
 finally :: IOE :> es => Eff es b -> Stream (Eff es) a -> Stream (Eff es) a
-finally action = concurrently . Prelude.finally action
+finally action = concurrently . S.finally action

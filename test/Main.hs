@@ -14,7 +14,7 @@ import Effectful.State.Static.Local qualified as Local
 import Effectful.State.Static.Shared qualified as Shared
 import Effectful.Streamly.Stream qualified as Stream
 import Streamly.Data.Fold qualified as Fold
-import Streamly.Data.Stream.Prelude qualified as Streamly
+import Streamly.Data.Stream.Prelude qualified as S
 import Test.Tasty (TestTree, defaultMain, localOption, mkTimeout, testGroup)
 import Test.Tasty.HUnit (assertFailure, testCase, (@?=))
 
@@ -27,7 +27,7 @@ tests =
     testGroup
       "effectful-streamly"
       [ testCase "streamly alone fails in Eff" $ do
-          outcome <- try @SomeException . runEff $ Streamly.toList (Streamly.parList id [one 1, one 2])
+          outcome <- try @SomeException . runEff $ S.toList (S.parList id [one 1, one 2])
           case outcome of
             Left _ -> pure ()
             Right values -> assertFailure ("expected a failure, got " <> show values)

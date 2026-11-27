@@ -1,5 +1,12 @@
 # Revision history for effectful-streamly
 
+## 0.1.0.2 -- 2026-11-27
+
+* Documentation corrected against that of streamly: `parBuffered` uses one
+  thread and keeps the stream serial; the function given to `fromCallback`
+  must itself pass the callback to another thread; `parConcatIterate` is
+  described as the traversal of a tree only.
+
 ## 0.1.0.1 -- 2026-11-27
 
 * Builds with GHC 9.8 and 9.10 as well as 9.12: the language is GHC2021
