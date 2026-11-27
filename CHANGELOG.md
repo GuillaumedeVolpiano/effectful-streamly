@@ -6,6 +6,10 @@
   thread and keeps the stream serial; the function given to `fromCallback`
   must itself pass the callback to another thread; `parConcatIterate` is
   described as the traversal of a tree only.
+* No change of interface. The dependency bounds are stated once in the
+  cabal file, and the imports list the names they use.
+* The examples of the documentation import the names they use; each was
+  typechecked.
 
 ## 0.1.0.1 -- 2026-11-27
 
