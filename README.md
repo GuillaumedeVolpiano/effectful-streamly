@@ -18,10 +18,11 @@ This package changes it for you:
   for streams built some other way.
 
 ```haskell
-import Effectful.Streamly.Stream qualified as Stream
+import Effectful (Eff, IOE, liftIO, (:>))
+import Effectful.Streamly.Stream (fromList, parMapM, toList)
 
 lengths :: IOE :> es => [FilePath] -> Eff es [Int]
-lengths paths = Stream.toList (Stream.parMapM id (fmap length . liftIO . readFile) (Stream.fromList paths))
+lengths paths = toList (parMapM id (fmap length . liftIO . readFile) (fromList paths))
 ```
 
 ## Effects in worker threads

@@ -6,7 +6,7 @@
 -- Streamly evaluates concurrent streams in worker threads. It reaches the
 -- base monad through 'Control.Monad.Trans.Control.MonadBaseControl', which
 -- 'Eff' implements with the unlifting strategy of its 'IOE' context. The
--- default strategy, 'SeqUnlift', refuses to run in another thread, so a
+-- default strategy, 'Effectful.SeqUnlift', refuses to run in another thread, so a
 -- concurrent stream in 'Eff' fails unless that strategy is changed.
 --
 -- 'concurrently' changes it for the evaluation of one stream, whatever the
@@ -26,9 +26,9 @@ module Effectful.Streamly
   , concurrentUnlift
   ) where
 
-import Effectful
-import Streamly.Data.Stream (Stream)
-import Streamly.Data.Stream qualified as Stream
+import Effectful (Eff, IOE, Limit (Unlimited), Persistence (Ephemeral),
+                  UnliftStrategy (ConcUnlift), withUnliftStrategy, type (:>))
+import Streamly.Data.Stream (Stream, morphInner)
 
 -- | The strategy 'concurrently' uses: every worker thread gets its own
 -- copy of the environment, with no limit on the number of threads.
@@ -45,4 +45,4 @@ concurrently = concurrentlyWith concurrentUnlift
 -- | 'concurrently' with another strategy, such as a limited number of
 -- persistent copies of the environment.
 concurrentlyWith :: IOE :> es => UnliftStrategy -> Stream (Eff es) a -> Stream (Eff es) a
-concurrentlyWith strategy = Stream.morphInner (withUnliftStrategy strategy)
+concurrentlyWith strategy = morphInner (withUnliftStrategy strategy)

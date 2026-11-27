@@ -9,9 +9,10 @@
 -- 'Effectful.Streamly.concurrently', so that it works whatever the
 -- unlifting strategy of the consumer:
 --
--- > import Effectful.Streamly.Stream qualified as Stream
+-- > import Effectful.Streamly.Stream (fold, parMapM)
+-- > import Streamly.Data.Fold (toList)
 -- >
--- > Stream.fold Fold.toList (Stream.parMapM id fetch names)
+-- > fold toList (parMapM id fetch names)
 --
 -- See "Effectful.Streamly" for how effects behave in worker threads.
 -- The combinators that streamly deprecates are left out.
@@ -80,30 +81,58 @@ module Effectful.Streamly.Stream
   , finally
   ) where
 
-import Effectful
+import Effectful (Eff, IOE, type (:>))
 import Effectful.Streamly (concurrently)
 import Streamly.Data.Fold (Fold)
-import Streamly.Data.Stream
-import Streamly.Data.Stream.Prelude
-  ( Config
-  , Rate (..)
-  , StopWhen (..)
-  , avgRate
-  , clearAcquire
-  , constRate
-  , eager
-  , inspect
-  , interleaved
-  , maxBuffer
-  , maxRate
-  , maxThreads
-  , minRate
-  , ordered
-  , rate
-  , stopWhen
-  , useAcquire
-  )
-import Streamly.Data.Stream.Prelude qualified as S
+import Streamly.Data.Stream (Enumerable (..), Stream, afterIO, append, before,
+                             bfsUnfoldEach, bracketIO, bracketIO', bracketIO'',
+                             bracketIO3, catEithers, catLefts, catMaybes,
+                             catRights, chunksOf, cmpBy, concatEffect,
+                             concatFor, concatForM, concatMap, concatMapM, cons,
+                             consM, cross, crossWith, delay, drop, dropWhile,
+                             dropWhileM, enumerate, enumerateTo, eqBy,
+                             fairConcatFor, fairConcatForM, fairConcatMap,
+                             fairCross, fairUnfoldEach, filter, filterM,
+                             finallyIO, finallyIO', finallyIO'', fold,
+                             foldBreak, foldMany, foldr, foldrM, fromEffect,
+                             fromList, fromPure, groupsOf, handle, indexed,
+                             insertBy, intercalate, intercalateSuffix,
+                             interleave, intersperse, intersperseM,
+                             intersperseM_, isInfixOf, isPrefixOf,
+                             isSubsequenceOf, iterate, iterateM, liftInner,
+                             mapM, mapMaybe, mapMaybeM, mergeBy, mergeByM,
+                             morphInner, nil, nilM, onException, parse,
+                             parseBreak, parseBreakPos, parseMany, parsePos,
+                             postscan, postscanl, repeat, repeatM, replicate,
+                             replicateM, reverse, runReaderT, runStateT, scan,
+                             scanMaybe, scanl, sequence, splitEndBySeq,
+                             splitEndBySeq_, splitOn, splitSepBySeq_,
+                             splitSepBy_, stripPrefix, take, takeWhile,
+                             takeWhileM, tap, toList, trace, uncons, unfold,
+                             unfoldEach, unfoldEachEndBySeq, unfoldEachSepBySeq,
+                             unfoldMany, unfoldr, unfoldrM, unionBy, wordsBy,
+                             zipWith, zipWithM)
+import Streamly.Data.Stream.Prelude (Config, Rate (..), StopWhen (..), avgRate,
+                                     clearAcquire, constRate, eager, inspect,
+                                     interleaved, maxBuffer, maxRate,
+                                     maxThreads, minRate, ordered, rate,
+                                     stopWhen, useAcquire)
+import Streamly.Data.Stream.Prelude qualified as S (after, bracket,
+                                                    dropInterval, finally,
+                                                    fromCallback, interject,
+                                                    intervalsOf, parBuffered,
+                                                    parConcat, parConcatIterate,
+                                                    parConcatMap, parCrossApply,
+                                                    parList, parMapM,
+                                                    parMergeBy, parMergeByM,
+                                                    parRepeatM, parReplicateM,
+                                                    parSequence, parTapCount,
+                                                    parZipWith, parZipWithM,
+                                                    sampleBurstEnd,
+                                                    sampleBurstStart,
+                                                    sampleIntervalEnd,
+                                                    sampleIntervalStart,
+                                                    takeInterval)
 
 -- Evaluation
 
