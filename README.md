@@ -44,7 +44,7 @@ nothing when the stream yields at once
 ([streamly#3271](https://github.com/composewell/streamly/issues/3271)). The
 wrappers keep that behaviour; a test records it.
 
-Tested with GHC 9.12.4, effectful 2.7.1, streamly 0.11.1.
+Tested with GHC 9.8.4, 9.10.3 and 9.12.4, effectful 2.7.1, streamly 0.11.1.
 
 ## License
 
