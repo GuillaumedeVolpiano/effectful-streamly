@@ -1,6 +1,6 @@
 cabal-version:   3.12
 name:            effectful-streamly
-version:         0.1.0.2
+version:         0.1.0.0
 synopsis:        Concurrent Streamly streams in Effectful
 description:
   Streamly runs concurrent streams in worker threads, which the default
@@ -11,8 +11,8 @@ description:
 homepage:        https://github.com/GuillaumedeVolpiano/effectful-streamly
 license:         BSD-3-Clause
 license-file:    LICENSE
-author:          GuillaumedeVolpiano
-maintainer:      xavier@wheredoibegin.fr
+author:          Xavier Dectot
+maintainer:      Xavier Dectot <xavier@wheredoibegin.fr>
 category:        Control, Streaming, Concurrency
 build-type:      Simple
 tested-with:     GHC ==9.8.4 || ==9.10.3 || ==9.12.4
